@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tapdım — itirilmiş və tapılmış əşyalar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <nav>
+      <div class="logo">Tapdım<span>.</span></div>
+      <button class="btn" onclick="openForm()">+ Elan yerləşdir</button>
+    </nav>
+    <h1>Kampusda itən hər şey<br>burada tapılır</h1>
+    <p>Nəsə itirdin və ya tapdın? Şəklini çək, elan yerləşdir — sahibi səni tapsın.</p>
+    <input id="search" class="search" placeholder="🔍  Axtar: telefon, açar, kitabxana...">
+  </header>
+
+  <main>
+    <div class="filters">
+      <button class="filter active" data-kind="">Hamısı</button>
+      <button class="filter" data-kind="lost">İtirilib</button>
+      <button class="filter" data-kind="found">Tapılıb</button>
+    </div>
+    <div id="list" class="grid"></div>
+  </main>
+
+  <!-- Elan formu (əlavə et / dəyiş) -->
+  <dialog id="formDialog">
+    <form id="itemForm">
+      <h2 id="formTitle">Yeni elan</h2>
+      <input type="hidden" id="itemId">
+
+      <div class="kind-switch">
+        <label><input type="radio" name="kind" value="lost" checked><span>😟 İtirmişəm</span></label>
+        <label><input type="radio" name="kind" value="found"><span>🙌 Tapmışam</span></label>
+      </div>
+
+      <label class="photo" id="photoBox">
+        <input type="file" id="photo" accept="image/*">
+        <img id="preview" class="hidden" alt="">
+        <span id="photoText">📷 Şəkil əlavə et</span>
+      </label>
+
+      <input id="title" placeholder="Nə? (məs. Qara iPhone 13)" required>
+      <input id="location" placeholder="Harada? (məs. 3-cü korpus, 214)">
+      <textarea id="description" rows="2" placeholder="Təsvir"></textarea>
+      <input id="contact" placeholder="Əlaqə: telefon və ya Telegram" required>
+
+      <div class="form-buttons">
+        <button type="button" class="btn light" onclick="closeForm()">Ləğv et</button>
+        <button type="submit" class="btn" id="saveBtn">Yerləşdir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
