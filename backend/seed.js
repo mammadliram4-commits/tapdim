@@ -1,6 +1,7 @@
 // Sayta nümunə elanlar əlavə edir. İşə salmaq: docker compose exec backend node seed.js
-// Təkrar işə salanda eyni elanı ikinci dəfə yazmır
+// Təkrar işə salanda eyni elanı ikinci dəfə yazmır, yalnız çatışmayan şəkli əlavə edir
 const { Pool } = require('pg');
+const IMAGES = require('./images');
 
 const pool = new Pool({
   host: process.env.DB_HOST,
@@ -28,17 +29,25 @@ const ITEMS = [
 
 async function seed() {
   let added = 0;
+  let pictures = 0;
   for (const [kind, title, description, location, contact, status, days] of ITEMS) {
     const exists = await pool.query('SELECT 1 FROM items WHERE title = $1 AND contact = $2', [title, contact]);
-    if (exists.rows.length > 0) continue;
+    if (exists.rows.length > 0) {
+      const updated = await pool.query(
+        'UPDATE items SET image = $1 WHERE title = $2 AND contact = $3 AND image IS NULL',
+        [IMAGES[title], title, contact],
+      );
+      pictures += updated.rowCount;
+      continue;
+    }
     await pool.query(
-      `INSERT INTO items (kind, title, description, location, contact, status, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, NOW() - $7 * INTERVAL '1 day')`,
-      [kind, title, description, location, contact, status, days],
+      `INSERT INTO items (kind, title, description, location, contact, status, image, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW() - $8 * INTERVAL '1 day')`,
+      [kind, title, description, location, contact, status, IMAGES[title], days],
     );
     added++;
   }
-  console.log(`${added} elan əlavə olundu`);
+  console.log(`${added} elan, ${pictures} şəkil əlavə olundu`);
   await pool.end();
 }
 
