@@ -7,8 +7,8 @@ Universitet üçün itirilmiş və tapılmış əşyalar saytı. Bir şey itirə
 ## Nə edə bilir
 - Elan əlavə etmək ("itirmişəm" və ya "tapmışam"), şəkil qoymaq
 - Elanlara baxmaq, filtr və axtarış
-- Elanı dəyişmək, "qaytarıldı" kimi qeyd etmək
-- Elanı silmək
+- Öz elanını dəyişmək, "qaytarıldı" kimi qeyd etmək, silmək
+- Admin paneli (`/admin.html`): parolla girib bütün elanları idarə etmək
 
 ## Nə ilə yazılıb
 | Hissə | Texnologiya |
@@ -35,8 +35,9 @@ Universitet üçün itirilmiş və tapılmış əşyalar saytı. Bir şey itirə
 | GET | `/api/items` | Bütün elanlar |
 | GET | `/api/items/:id` | Bir elan |
 | POST | `/api/items` | Yeni elan |
-| PUT | `/api/items/:id` | Elanı dəyiş |
-| DELETE | `/api/items/:id` | Elanı sil |
+| PUT | `/api/items/:id` | Elanı dəyiş (sahibi və ya admin) |
+| DELETE | `/api/items/:id` | Elanı sil (sahibi və ya admin) |
+| POST | `/api/admin/login` | Admin parolunu yoxla |
 | GET | `/api/health` | Server və baza işləyirmi |
 
 ## Necə işə salınır
@@ -70,7 +71,7 @@ sudo ufw enable
 sudo apt install docker.io docker-compose-v2 git
 git clone https://github.com/mammadliram4-commits/tapdim.git
 cd tapdim
-cp .env.example .env      # şifrəni və TUNNEL_TOKEN-i yazın
+cp .env.example .env      # DB_PASSWORD, ADMIN_PASSWORD və TUNNEL_TOKEN-i yazın
 docker compose up -d --build
 ```
 Yeniləmək üçün: `git pull && docker compose up -d --build`
@@ -80,6 +81,7 @@ Yoxlamaq üçün (VM1-də):
 docker compose ps                        # 3 konteyner işləməlidir
 curl http://localhost:8080/api/health    # {"status":"ok"}
 ```
+Nümunə elanlar əlavə etmək üçün: `docker compose exec backend node seed.js`
 
 ### Cloudflare və DNS
 1. Domen Cloudflare-ə əlavə olunur, domenin nameserver-ləri Cloudflare-inkilərlə əvəz olunur.
@@ -90,6 +92,7 @@ curl http://localhost:8080/api/health    # {"status":"ok"}
 ## Qaydalar
 - Şifrələr `.env` faylındadır, o Git-ə düşmür (`.gitignore`). Repoda yalnız `.env.example` var.
 - Bazaya yalnız VM1 qoşula bilər.
+- Elan yaradılanda server gizli açar verir, açar elanı yazan brauzerdə qalır. Elanı yalnız bu açarla və ya admin parolu ilə dəyişmək olur.
 - Konteynerlər `restart: always` ilə işləyir — VM restart olanda özləri qalxır.
 
 ## Komanda
