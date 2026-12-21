@@ -33,9 +33,16 @@ function checkItem(body) {
   if (body.kind !== 'lost' && body.kind !== 'found') return 'Növ seçilməyib';
   if (!body.title || !body.title.trim()) return 'Başlıq boşdur';
   if (!body.contact || !body.contact.trim()) return 'Əlaqə boşdur';
-  if (body.image && !body.image.startsWith('data:image/')) return 'Şəkil düzgün deyil';
+  // Yalnız base64 şəkil qəbul edirik ki, şəkil yerinə HTML/JS kodu göndərilməsin
+  if (body.image && !/^data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+$/.test(body.image)) return 'Şəkil düzgün deyil';
   return null;
 }
+
+// id rəqəm deyilsə, bazaya sorğu göndərmədən 404 qaytarırıq
+app.param('id', (req, res, next, id) => {
+  if (!/^\d{1,9}$/.test(id)) return res.status(404).json({ error: 'Tapılmadı' });
+  next();
+});
 
 // Hamısına bax
 app.get('/api/items', async (req, res) => {
