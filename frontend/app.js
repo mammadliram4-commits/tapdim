@@ -9,6 +9,13 @@ const list = document.getElementById('list');
 const dialog = document.getElementById('formDialog');
 const form = document.getElementById('itemForm');
 
+// Bu brauzerdə yazılan elanların gizli açarları: { elanın id-si: açar }
+const myKeys = JSON.parse(localStorage.getItem('tapdim_keys') || '{}');
+
+function saveKeys() {
+  localStorage.setItem('tapdim_keys', JSON.stringify(myKeys));
+}
+
 // Elanları backend-dən yüklə
 async function loadItems() {
   const res = await fetch(API);
@@ -58,11 +65,12 @@ function showItems() {
           ${item.location ? `<p>📍 ${escapeHtml(item.location)}</p>` : ''}
           <p>📞 ${escapeHtml(item.contact)}</p>
           <p>🗓 ${date.getDate()} ${MONTHS[date.getMonth()]}</p>
+          ${myKeys[item.id] ? `
           <div class="actions">
             <button onclick="toggleReturned(${item.id})">${returned ? '↩ Geri al' : '✓ Qaytarıldı'}</button>
             <button onclick="openForm(${item.id})">✏️ Dəyiş</button>
             <button onclick="deleteItem(${item.id})" class="del">🗑</button>
-          </div>
+          </div>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -146,7 +154,7 @@ form.addEventListener('submit', async (e) => {
     data.status = items.find((i) => i.id == id).status;
     res = await fetch(`${API}/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Edit-Key': myKeys[id] },
       body: JSON.stringify(data),
     });
   } else {
@@ -163,24 +171,38 @@ form.addEventListener('submit', async (e) => {
     return;
   }
 
+  // Yeni elanın açarını yadda saxlayırıq ki, sahibi sonra dəyişə bilsin
+  if (!id) {
+    const created = await res.json();
+    myKeys[created.id] = created.edit_key;
+    saveKeys();
+  }
+
   closeForm();
   loadItems();
 });
 
 async function toggleReturned(id) {
   const item = items.find((i) => i.id === id);
-  item.status = item.status === 'returned' ? 'open' : 'returned';
-  await fetch(`${API}/${id}`, {
+  const status = item.status === 'returned' ? 'open' : 'returned';
+  const res = await fetch(`${API}/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(item),
+    headers: { 'Content-Type': 'application/json', 'X-Edit-Key': myKeys[id] },
+    body: JSON.stringify({ ...item, status }),
   });
+  if (!res.ok) alert('Dəyişiklik yadda saxlanmadı');
   loadItems();
 }
 
 async function deleteItem(id) {
   if (!confirm('Elanı silmək istəyirsən?')) return;
-  await fetch(`${API}/${id}`, { method: 'DELETE' });
+  const res = await fetch(`${API}/${id}`, { method: 'DELETE', headers: { 'X-Edit-Key': myKeys[id] } });
+  if (res.ok) {
+    delete myKeys[id];
+    saveKeys();
+  } else {
+    alert('Elan silinmədi');
+  }
   loadItems();
 }
 
