@@ -2,10 +2,8 @@
 
 Universitet üçün itirilmiş və tapılmış əşyalar saytı. Bir şey itirən və ya tapan tələbə elan yerləşdirir, sahibi onu tapır.
 
-**Sayt:** https://DOMEN-BURAYA *(domeni yazın)*
-
 ## Nə edə bilir
-- Elan əlavə etmək ("itirmişəm" və ya "tapmışam")
+- Elan əlavə etmək ("itirmişəm" və ya "tapmışam"), şəkil qoymaq
 - Elanlara baxmaq, filtr və axtarış
 - Elanı dəyişmək, "qaytarıldı" kimi qeyd etmək
 - Elanı silmək
@@ -68,12 +66,18 @@ sudo ufw enable
 ### VM1 — sayt
 ```bash
 sudo apt install docker.io docker-compose-v2 git
-git clone https://github.com/<istifadəçi>/tapdim.git
+git clone https://github.com/mammadliram4-commits/tapdim.git
 cd tapdim
 cp .env.example .env      # şifrəni və TUNNEL_TOKEN-i yazın
 docker compose up -d --build
 ```
 Yeniləmək üçün: `git pull && docker compose up -d --build`
+
+Yoxlamaq üçün (VM1-də):
+```bash
+docker compose ps                        # 3 konteyner işləməlidir
+curl http://localhost:8080/api/health    # {"status":"ok"}
+```
 
 ### Cloudflare və DNS
 1. Domen Cloudflare-ə əlavə olunur, domenin nameserver-ləri Cloudflare-inkilərlə əvəz olunur.
@@ -86,9 +90,7 @@ Yeniləmək üçün: `git pull && docker compose up -d --build`
 - Bazaya yalnız VM1 qoşula bilər.
 - Konteynerlər `restart: always` ilə işləyir — VM restart olanda özləri qalxır.
 
-## Kim nə edib
-| Ad | Nə edib |
-|---|---|
-| Ramilə Məmmədli | |
-| | |
-| | |
+## Komanda
+- Ramilə Məmmədli
+- Əfsanə Qarayeva
+- Nərgiz Hüseynli
