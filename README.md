@@ -2,6 +2,8 @@
 
 Universitet üçün itirilmiş və tapılmış əşyalar saytı. Bir şey itirən və ya tapan tələbə elan yerləşdirir, sahibi onu tapır.
 
+**Sayt:** https://tapdim.dpdns.org
+
 ## Nə edə bilir
 - Elan əlavə etmək ("itirmişəm" və ya "tapmışam"), şəkil qoymaq
 - Elanlara baxmaq, filtr və axtarış
@@ -82,7 +84,7 @@ curl http://localhost:8080/api/health    # {"status":"ok"}
 ### Cloudflare və DNS
 1. Domen Cloudflare-ə əlavə olunur, domenin nameserver-ləri Cloudflare-inkilərlə əvəz olunur.
 2. Cloudflare Zero Trust → Networks → Tunnels → yeni tunnel yaradılır, token `.env`-ə yazılır.
-3. Tunnel-ə public hostname əlavə olunur: `domen → http://frontend:80`.
+3. Tunnel-ə public hostname əlavə olunur: `tapdim.dpdns.org → http://frontend:80`.
 4. DNS-də `CNAME` qeydi tunnel-ə yönləndirir (`<tunnel-id>.cfargotunnel.com`). A qeydi istifadə etmirik, çünki VM-in public IP-si yoxdur.
 
 ## Qaydalar
