@@ -12,6 +12,10 @@ const form = document.getElementById('itemForm');
 // Elanları backend-dən yüklə
 async function loadItems() {
   const res = await fetch(API);
+  if (!res.ok) {
+    list.innerHTML = '<p class="empty">Elanlar yüklənmədi, bir az sonra yenidən yoxla</p>';
+    return;
+  }
   items = await res.json();
   showItems();
 }
@@ -137,19 +141,26 @@ form.addEventListener('submit', async (e) => {
     image: currentImage,
   };
 
+  let res;
   if (id) {
     data.status = items.find((i) => i.id == id).status;
-    await fetch(`${API}/${id}`, {
+    res = await fetch(`${API}/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
   } else {
-    await fetch(API, {
+    res = await fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
+  }
+
+  // Xəta olsa forma bağlanmır, yazılanlar itmir
+  if (!res.ok) {
+    alert('Elan yadda saxlanmadı, yenidən yoxla');
+    return;
   }
 
   closeForm();
