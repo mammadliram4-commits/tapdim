@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tapdım — itirilmiş və tapılmış əşyalar</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="hero">
@@ -16,14 +16,38 @@
     <h1>Kampusda itən hər şey<br>burada tapılır</h1>
     <p>Nəsə itirdin və ya tapdın? Şəklini çək, elan yerləşdir — sahibi səni tapsın.</p>
     <input id="search" class="search" placeholder="🔍  Axtar: telefon, açar, kitabxana...">
+
+    <!-- Rəqəmlər /api/stats-dan gəlir -->
+    <div class="hero-stats">
+      <div><b id="statLost">–</b><span>itirilib</span></div>
+      <div><b id="statFound">–</b><span>tapılıb</span></div>
+      <div><b id="statReturned">–</b><span>sahibinə qaytarılıb</span></div>
+    </div>
   </header>
 
   <main>
-    <div class="filters">
-      <button class="filter active" data-kind="">Hamısı</button>
-      <button class="filter" data-kind="lost">İtirilib</button>
-      <button class="filter" data-kind="found">Tapılıb</button>
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter active" data-kind="">Hamısı</button>
+        <button class="filter" data-kind="lost">İtirilib</button>
+        <button class="filter" data-kind="found">Tapılıb</button>
+      </div>
+
+      <select id="category" class="select">
+        <option value="">Bütün kateqoriyalar</option>
+      </select>
+
+      <select id="sort" class="select">
+        <option value="new">Əvvəl yenilər</option>
+        <option value="old">Əvvəl köhnələr</option>
+      </select>
+
+      <label class="check">
+        <input type="checkbox" id="hideReturned"> Qaytarılanları gizlət
+      </label>
     </div>
+
+    <p class="count" id="count"></p>
     <div id="list" class="grid"></div>
   </main>
 
@@ -44,10 +68,11 @@
         <span id="photoText">📷 Şəkil əlavə et</span>
       </label>
 
-      <input id="title" placeholder="Nə? (məs. Qara iPhone 13)" required>
-      <input id="location" placeholder="Harada? (məs. 3-cü korpus, 214)">
+      <select id="formCategory" class="select"></select>
+      <input id="title" placeholder="Nə? (məs. Qara iPhone 13)" maxlength="100" required>
+      <input id="location" placeholder="Harada? (məs. 3-cü korpus, 214)" maxlength="100">
       <textarea id="description" rows="2" placeholder="Təsvir"></textarea>
-      <input id="contact" placeholder="Əlaqə: telefon və ya Telegram" required>
+      <input id="contact" placeholder="Əlaqə: telefon və ya Telegram" maxlength="100" required>
 
       <div class="form-buttons">
         <button type="button" class="btn light" onclick="closeForm()">Ləğv et</button>
@@ -56,6 +81,31 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=2"></script>
+  <!-- Elanın ətraflı pəncərəsi (karta basanda açılır) -->
+  <dialog id="detailDialog" class="detail">
+    <div class="detail-img" id="detailImg"></div>
+    <div class="detail-body">
+      <span class="tag" id="detailTag"></span>
+      <h2 id="detailTitle"></h2>
+      <p id="detailDesc" class="desc"></p>
+      <p id="detailLocation"></p>
+      <p id="detailContact"></p>
+      <p id="detailDate"></p>
+
+      <!-- QR kodu kənar API yaradır: QR Server API -->
+      <div class="qr hidden" id="qrBox">
+        <img id="qrImg" alt="QR kod">
+        <span id="qrText">Telefonun kamerası ilə skan et, elan açılacaq</span>
+      </div>
+
+      <div class="form-buttons">
+        <button class="btn light" onclick="copyLink()" id="copyBtn">🔗 Linki kopyala</button>
+        <button class="btn light" onclick="showQr()">📱 QR kod</button>
+        <button class="btn" onclick="closeDetails()">Bağla</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=3"></script>
 </body>
 </html>
