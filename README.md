@@ -5,8 +5,10 @@ Universitet üçün itirilmiş və tapılmış əşyalar saytı. Bir şey itirə
 **Sayt:** https://tapdim.dpdns.org
 
 ## Nə edə bilir
-- Elan əlavə etmək ("itirmişəm" və ya "tapmışam"), şəkil qoymaq
-- Elanlara baxmaq, filtr və axtarış
+- Elan əlavə etmək ("itirmişəm" və ya "tapmışam"), kateqoriya seçmək, şəkil qoymaq
+- Elanlara baxmaq: axtarış, növ və kateqoriya filtri, sıralama, qaytarılanları gizlətmək
+- Elanın ətraflı pəncərəsi və hər elanın öz linki (`/#elan-5`)
+- Statistika: neçə elan itirilib, tapılıb, sahibinə qaytarılıb
 - Öz elanını dəyişmək, "qaytarıldı" kimi qeyd etmək, silmək
 - Admin paneli (`/admin.html`): parolla girib bütün elanları idarə etmək
 
@@ -32,13 +34,26 @@ Universitet üçün itirilmiş və tapılmış əşyalar saytı. Bir şey itirə
 ## API
 | Metod | Yol | Nə edir |
 |---|---|---|
-| GET | `/api/items` | Bütün elanlar |
+| GET | `/api/items` | Elanlar. Filtrlər: `?kind=lost`, `?category=keys`, `?status=open`, `?search=açar`, `?sort=old` |
 | GET | `/api/items/:id` | Bir elan |
 | POST | `/api/items` | Yeni elan |
 | PUT | `/api/items/:id` | Elanı dəyiş (sahibi və ya admin) |
 | DELETE | `/api/items/:id` | Elanı sil (sahibi və ya admin) |
 | POST | `/api/admin/login` | Admin parolunu yoxla |
+| GET | `/api/stats` | İtirilib, tapılıb və qaytarılıb sayları |
 | GET | `/api/health` | Server və baza işləyirmi |
+
+Kateqoriyalar: `electronics`, `documents`, `keys`, `clothes`, `bags`, `books`, `other`.
+
+## Kənar API: QR Server API
+Elanın ətraflı pəncərəsində "QR kod" düyməsi var. QR kodu kənar xidmət — **QR Server API** (https://goqr.me/api/) yaradır. Açar və qeydiyyat tələb etmir.
+
+```
+GET https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://tapdim.dpdns.org/#elan-5
+```
+Cavab PNG şəklidir. Telefonla skan edəndə həmin elan açılır. Kod `frontend/app.js`-də, `showQr` funksiyasındadır.
+
+Bütün sorğuları Postman-da yoxlamaq üçün `Tapdim API.postman_collection.json` faylını Import edin.
 
 ## Necə işə salınır
 
