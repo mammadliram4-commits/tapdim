@@ -46,6 +46,16 @@ nav {
 }
 .search:focus { outline: 3px solid #a5b4fc; }
 
+/* Rəqəmlər */
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+  margin-top: 30px;
+}
+.hero-stats b { display: block; font-size: 30px; line-height: 1.1; }
+.hero-stats span { color: #c7cbe0; font-size: 14px; }
+
 /* ---------- Düymələr ---------- */
 .btn {
   background: var(--accent);
@@ -63,6 +73,13 @@ nav {
 
 /* ---------- Filtrlər ---------- */
 main { max-width: 1100px; margin: -26px auto 50px; padding: 0 20px; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
 .filters {
   display: inline-flex;
   gap: 6px;
@@ -70,8 +87,32 @@ main { max-width: 1100px; margin: -26px auto 50px; padding: 0 20px; }
   padding: 6px;
   border-radius: 50px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-  margin-bottom: 26px;
 }
+.select {
+  padding: 13px 16px;
+  border: 1px solid #e3e5ec;
+  border-radius: 50px;
+  background: white;
+  font: inherit;
+  font-weight: 600;
+  color: var(--dark);
+  cursor: pointer;
+}
+.toolbar .select { border: none; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--dark);
+  cursor: pointer;
+  padding: 12px 18px;
+  background: white;
+  border-radius: 50px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.count { color: var(--gray); font-weight: 600; margin: 14px 4px; min-height: 22px; }
 .filter {
   border: none;
   background: none;
@@ -94,6 +135,7 @@ main { max-width: 1100px; margin: -26px auto 50px; padding: 0 20px; }
   background: white;
   border-radius: 20px;
   overflow: hidden;
+  cursor: pointer;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   transition: 0.25s;
 }
@@ -126,6 +168,16 @@ main { max-width: 1100px; margin: -26px auto 50px; padding: 0 20px; }
 .returned .badge { background: var(--gray); }
 
 .item-body { padding: 16px 18px 18px; }
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: #eef2ff;
+  padding: 4px 10px;
+  border-radius: 50px;
+  margin-bottom: 8px;
+}
 .item h3 { margin: 0 0 6px; font-size: 18px; }
 .item p { margin: 3px 0; font-size: 14px; color: var(--gray); }
 .item .desc { color: #374151; margin-bottom: 8px; }
@@ -166,6 +218,7 @@ dialog input, dialog textarea {
   background: #fafbfc;
 }
 dialog input:focus, dialog textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+dialog .select { border-radius: 12px; background: #fafbfc; padding: 12px 14px; }
 
 .kind-switch { display: flex; gap: 8px; }
 .kind-switch label { flex: 1; }
@@ -199,8 +252,39 @@ dialog input:focus, dialog textarea:focus { outline: 2px solid var(--accent); bo
 .form-buttons { display: flex; gap: 8px; margin-top: 6px; }
 .form-buttons .btn { flex: 1; }
 
+/* ---------- Ətraflı pəncərə ---------- */
+dialog.detail { padding: 0; overflow-y: auto; width: min(520px, 94vw); }
+.detail-img {
+  height: 300px;
+  background: linear-gradient(135deg, #e0e7ff, #f5f3ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}
+.detail-img img { width: 100%; height: 100%; object-fit: cover; }
+.detail-body { padding: 20px 24px 24px; }
+.detail-body h2 { margin: 0 0 8px; }
+.detail-body p { margin: 4px 0; color: var(--gray); }
+.detail-body .desc { color: #374151; margin-bottom: 10px; }
+.detail-body .form-buttons { margin-top: 18px; flex-wrap: wrap; }
+.detail-body .form-buttons .btn { flex: 1 1 130px; }
+.qr { text-align: center; margin-top: 14px; color: var(--gray); font-size: 14px; }
+.qr img {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+  background: #f5f6fa;
+}
+
 .hidden { display: none; }
 
 @media (max-width: 600px) {
   .hero h1 { font-size: 32px; }
+  .hero-stats { gap: 18px; }
+  .hero-stats b { font-size: 24px; }
+  .toolbar .select { flex: 1; }
+  .detail-img { height: 220px; }
 }
