@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "Tapdım API",
+    "description": "Tapdım saytının backend sorğuları. Əvvəl 'Yeni elan (POST)' göndərin: elanın id-si və gizli açarı özü yadda saxlanılır, sonrakı sorğular onu işlədir. 2a və 2b sorğularında filtrləri Params bölməsində dəyişmək olar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://tapdim.dpdns.org"
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "editKey",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Server işləyirmi (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Bütün elanlar (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "2a. Filtr: itirilmiş elektronika (GET)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/items?kind=lost&category=electronics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "kind",
+              "value": "lost",
+              "description": "lost (itirilib) və ya found (tapılıb)"
+            },
+            {
+              "key": "category",
+              "value": "electronics",
+              "description": "electronics, documents, keys, clothes, bags, books, other"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2b. Axtarış və sıralama (GET)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/items?search=idman&sort=old",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "idman",
+              "description": "ad, təsvir və yerdə axtarır"
+            },
+            {
+              "key": "sort",
+              "value": "old",
+              "description": "old — əvvəl köhnələr, new — əvvəl yenilər"
+            },
+            {
+              "key": "status",
+              "value": "open",
+              "description": "open — yalnız qaytarılmayanlar",
+              "disabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2c. Statistika (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/stats"
+      }
+    },
+    {
+      "name": "3. Yeni elan (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Elan yaradıldı (201)', () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('id', data.id);",
+              "pm.collectionVariables.set('editKey', data.edit_key);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"found\",\n  \"category\": \"keys\",\n  \"title\": \"Test açarı\",\n  \"location\": \"Kitabxana\",\n  \"description\": \"Postman ilə yazıldı\",\n  \"contact\": \"050 000 00 00\"\n}"
+        },
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "4. Bir elan (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/{{id}}"
+      }
+    },
+    {
+      "name": "5. Elanı dəyiş (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Edit-Key",
+            "value": "{{editKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"found\",\n  \"category\": \"keys\",\n  \"title\": \"Test açarı (dəyişdi)\",\n  \"location\": \"Kitabxana\",\n  \"description\": \"Postman ilə dəyişdi\",\n  \"contact\": \"050 000 00 00\",\n  \"status\": \"returned\"\n}"
+        },
+        "url": "{{baseUrl}}/api/items/{{id}}"
+      }
+    },
+    {
+      "name": "6. Açarsız silmək cəhdi (403 gözlənilir)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/items/{{id}}"
+      }
+    },
+    {
+      "name": "7. Elanı sil (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-Edit-Key",
+            "value": "{{editKey}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/items/{{id}}"
+      }
+    },
+    {
+      "name": "8. Admin girişi (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Admin-Password",
+            "value": "{{adminPassword}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/login"
+      }
+    },
+    {
+      "name": "9. Kənar API: QR kod (QR Server API)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://tapdim.dpdns.org/%23elan-5",
+          "protocol": "https",
+          "host": [
+            "api",
+            "qrserver",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "create-qr-code",
+            ""
+          ],
+          "query": [
+            {
+              "key": "size",
+              "value": "180x180"
+            },
+            {
+              "key": "data",
+              "value": "https://tapdim.dpdns.org/%23elan-5",
+              "description": "QR koda çevriləcək link"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
