@@ -10,6 +10,20 @@ let password = sessionStorage.getItem('tapdim_admin') || '';
 const $ = (id) => document.getElementById(id);
 const editDialog = $('editDialog');
 
+const CATEGORIES = {
+  electronics: 'Elektronika',
+  documents: 'Sənəd və kart',
+  keys: 'Açar',
+  clothes: 'Geyim və aksesuar',
+  bags: 'Çanta',
+  books: 'Kitab və dəftər',
+  other: 'Digər',
+};
+for (const [value, name] of Object.entries(CATEGORIES)) $('category').add(new Option(name, value));
+
+// Dəyişmək pəncərəsindəki sahələr
+const FIELDS = ['category', 'title', 'location', 'description', 'contact'];
+
 // Bütün admin sorğuları parolla gedir
 function request(url, method, body) {
   return fetch(url, {
@@ -94,7 +108,7 @@ function showItems() {
     return `
       <tr>
         <td><div class="thumb">${picture}</div></td>
-        <td><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.description)}</small></td>
+        <td><b>${escapeHtml(item.title)}</b><small>${CATEGORIES[item.category] || 'Digər'}</small><small>${escapeHtml(item.description)}</small></td>
         <td>${escapeHtml(item.location)}</td>
         <td>${escapeHtml(item.contact)}</td>
         <td>${new Date(item.created_at).toLocaleDateString('ru-RU')}</td>
@@ -135,14 +149,14 @@ async function deleteItem(id) {
 function openEdit(id) {
   const item = items.find((i) => i.id === id);
   editId = id;
-  for (const field of ['title', 'location', 'description', 'contact']) $(field).value = item[field] || '';
+  for (const field of FIELDS) $(field).value = item[field] || '';
   editDialog.showModal();
 }
 
 $('editForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const item = { ...items.find((i) => i.id === editId) };
-  for (const field of ['title', 'location', 'description', 'contact']) item[field] = $(field).value;
+  for (const field of FIELDS) item[field] = $(field).value;
   if (await finish(await request(`${API}/${editId}`, 'PUT', item))) editDialog.close();
 });
 
