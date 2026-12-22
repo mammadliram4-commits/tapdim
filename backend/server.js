@@ -15,7 +15,10 @@ const pool = new Pool({
 });
 
 // edit_key burada yoxdur ki, elanın gizli açarı heç kimə göndərilməsin
-const COLUMNS = 'id, kind, title, description, location, contact, status, image, created_at';
+const COLUMNS = 'id, kind, category, title, description, location, contact, status, image, created_at';
+
+// Elan kateqoriyaları (adları frontend-də yazılıb)
+const CATEGORIES = ['electronics', 'documents', 'keys', 'clothes', 'bags', 'books', 'other'];
 
 async function createTable() {
   await pool.query(`
@@ -33,6 +36,8 @@ async function createTable() {
   `);
   // Elanın sahibini tanımaq üçün gizli açar. Köhnə elanlarda boş qalır, onları yalnız admin dəyişir
   await pool.query('ALTER TABLE items ADD COLUMN IF NOT EXISTS edit_key VARCHAR(64)');
+  // Kateqoriya sonradan əlavə olundu. Köhnə elanlar "Digər" olur
+  await pool.query("ALTER TABLE items ADD COLUMN IF NOT EXISTS category VARCHAR(20) NOT NULL DEFAULT 'other'");
 }
 
 // Admin parolu .env faylındadır. Parol qoyulmayıbsa, admin girişi bağlıdır
@@ -57,6 +62,7 @@ async function canChange(req, res, next) {
 
 function checkItem(body) {
   if (body.kind !== 'lost' && body.kind !== 'found') return 'Növ seçilməyib';
+  if (body.category && !CATEGORIES.includes(body.category)) return 'Kateqoriya düzgün deyil';
   if (!body.title || !body.title.trim()) return 'Başlıq boşdur';
   if (!body.contact || !body.contact.trim()) return 'Əlaqə boşdur';
   // Yalnız base64 şəkil qəbul edirik ki, şəkil yerinə HTML/JS kodu göndərilməsin
@@ -77,10 +83,48 @@ app.post('/api/admin/login', async (req, res) => {
   res.status(401).json({ error: 'Parol səhvdir' });
 });
 
-// Hamısına bax
+// Hamısına bax. Filtrlər ünvanda gəlir, məsələn: /api/items?kind=lost&category=keys&search=açar
 app.get('/api/items', async (req, res) => {
-  const result = await pool.query(`SELECT ${COLUMNS} FROM items ORDER BY created_at DESC, id DESC`);
+  const { kind, category, status, search, sort } = req.query;
+  const conditions = [];
+  const values = [];
+
+  if (kind === 'lost' || kind === 'found') {
+    values.push(kind);
+    conditions.push(`kind = $${values.length}`);
+  }
+  if (CATEGORIES.includes(category)) {
+    values.push(category);
+    conditions.push(`category = $${values.length}`);
+  }
+  if (status === 'open' || status === 'returned') {
+    values.push(status);
+    conditions.push(`status = $${values.length}`);
+  }
+  if (search && search.trim()) {
+    values.push(`%${search.trim()}%`);
+    conditions.push(`(title ILIKE $${values.length} OR description ILIKE $${values.length} OR location ILIKE $${values.length})`);
+  }
+
+  const where = conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : '';
+  const order = sort === 'old' ? 'ASC' : 'DESC'; // ?sort=old — əvvəl köhnələr
+  const result = await pool.query(
+    `SELECT ${COLUMNS} FROM items ${where} ORDER BY created_at ${order}, id ${order}`,
+    values,
+  );
   res.json(result.rows);
+});
+
+// Saytın yuxarısındakı rəqəmlər
+app.get('/api/stats', async (req, res) => {
+  const result = await pool.query(`
+    SELECT
+      COUNT(*) FILTER (WHERE status = 'open' AND kind = 'lost')::int  AS lost,
+      COUNT(*) FILTER (WHERE status = 'open' AND kind = 'found')::int AS found,
+      COUNT(*) FILTER (WHERE status = 'returned')::int                AS returned
+    FROM items
+  `);
+  res.json(result.rows[0]);
 });
 
 // Birinə bax
@@ -95,12 +139,12 @@ app.post('/api/items', async (req, res) => {
   const error = checkItem(req.body);
   if (error) return res.status(400).json({ error });
 
-  const { kind, title, description, location, contact, image } = req.body;
+  const { kind, category, title, description, location, contact, image } = req.body;
   const editKey = crypto.randomBytes(16).toString('hex');
   const result = await pool.query(
-    `INSERT INTO items (kind, title, description, location, contact, image, edit_key)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${COLUMNS}`,
-    [kind, title, description, location, contact, image, editKey],
+    `INSERT INTO items (kind, category, title, description, location, contact, image, edit_key)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${COLUMNS}`,
+    [kind, category || 'other', title, description, location, contact, image, editKey],
   );
   // Açarı yalnız elanı yaradan brauzer bir dəfə görür
   res.status(201).json({ ...result.rows[0], edit_key: editKey });
@@ -111,11 +155,12 @@ app.put('/api/items/:id', canChange, async (req, res) => {
   const error = checkItem(req.body);
   if (error) return res.status(400).json({ error });
 
-  const { kind, title, description, location, contact, status, image } = req.body;
+  const { kind, category, title, description, location, contact, status, image } = req.body;
   const result = await pool.query(
-    `UPDATE items SET kind = $1, title = $2, description = $3, location = $4, contact = $5, status = $6, image = $7
-     WHERE id = $8 RETURNING ${COLUMNS}`,
-    [kind, title, description, location, contact, status || 'open', image, req.params.id],
+    `UPDATE items SET kind = $1, category = $2, title = $3, description = $4, location = $5, contact = $6,
+       status = $7, image = $8
+     WHERE id = $9 RETURNING ${COLUMNS}`,
+    [kind, category || 'other', title, description, location, contact, status || 'open', image, req.params.id],
   );
   if (result.rows.length === 0) return res.status(404).json({ error: 'Tapılmadı' });
   res.json(result.rows[0]);
